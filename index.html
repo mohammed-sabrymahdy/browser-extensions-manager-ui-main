@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  <title>Browser Extensions Manager UI</title>
+ <link href="./style.css" rel="stylesheet"/>
+</head>
+<body>
+  <div class="container">
+    <header class="header flex">
+      <div class="header-left">
+        <img src="./assets/images/logo.svg" alt="Extensions Logo">
+        <h1>Extensions</h1>
+      </div>
+      <button class="theme-toggle" id="themeToggle">
+        <img src="./assets/images/icon-sun.svg" alt="theme mode" id="themeIcon">
+      </button>
+    </header>
+
+    <section class="filter">
+      <h2>Extensions List</h2>
+      <div class="filter-buttons">
+        <button class="filter-btn all active-state" data-filter="all">All</button>
+        <button class="filter-btn active-filter" data-filter="active">Active</button>
+        <button class="filter-btn inactive-filter" data-filter="inactive">Inactive</button>
+      </div>
+    </section>
+
+    <div class="extensions-grid" id="extensionsGrid"></div>
+  </div>
+
+  <script>
+    // Extensions Data
+    const extensionsData = [
+      {
+        id: 1,
+        name: 'DevLens',
+        description: 'Quickly inspect page layouts and visualize element boundaries.',
+        icon: './assets/images/logo-devlens.svg',
+        color: '#5DD3C5',
+        active: true
+      },
+      {
+        id: 2,
+        name: 'StyleSpy',
+        description: 'Instantly analyze and copy CSS from any webpage element.',
+        icon: './assets/images/logo-style-spy.svg',
+        color: '#6B9FE8',
+        active: true
+      },
+      {
+        id: 3,
+        name: 'SpeedBoost',
+        description: 'Optimizes browser resource usage to accelerate page loading.',
+        icon: './assets/images/logo-speed-boost.svg',
+        color: '#C882E8',
+        active: false
+      },
+      {
+        id: 4,
+        name: 'JSONWizard',
+        description: 'Formats, validates, and prettifies JSON responses in-browser.',
+        icon: './assets/images/logo.svg',
+        color: '#E88BC9',
+        active: true
+      },
+      {
+        id: 5,
+        name: 'TabMaster Pro',
+        description: 'Organizes browser tabs into groups and sessions.',
+        icon: './assets/images/logo-tab-master-pro.svg',
+        color: '#8B82E8',
+        active: true
+      },
+      {
+        id: 6,
+        name: 'ViewportBuddy',
+        description: 'Simulates various screen resolutions directly within the browser.',
+        icon: './assets/images/logo-viewport-buddy.svg',
+        color: '#82B8E8',
+        active: false
+      },
+      {
+        id: 7,
+        name: 'Markup Notes',
+        description: 'Enables annotation and notes directly onto webpages for collaborative debugging.',
+        icon: './assets/images/logo-markup-notes.svg',
+        color: '#5DD3C5',
+        active: true
+      },
+      {
+        id: 8,
+        name: 'GridGuides',
+        description: 'Overlay customizable grids and alignment guides on any webpage.',
+        icon: './assets/images/logo.svg',
+        color: '#8B82E8',
+        active: false
+      },
+      {
+        id: 9,
+        name: 'Palette Picker',
+        description: 'Instantly extracts color palettes from any webpage.',
+        icon: './assets/images/logo-palette-picker.svg',
+        color: '#5DD3C5',
+        active: true
+      },
+      {
+        id: 10,
+        name: 'LinkChecker',
+        description: 'Scans and highlights broken links on any page.',
+        icon: './assets/images/logo-link-checker.svg',
+        color: '#F2B774',
+        active: true
+      },
+      {
+        id: 11,
+        name: 'DOM Snapshot',
+        description: 'Capture and export DOM structures quickly.',
+        icon: './assets/images/logo-dom-snapshot.svg',
+        color: '#6B9FE8',
+        active: false
+      },
+      {
+        id: 12,
+        name: 'ConsolePlus',
+        description: 'Enhanced developer console with advanced filtering and logging.',
+        icon: './assets/images/logo-console-plus.svg',
+        color: '#89D980',
+        active: true
+      }
+    ];
+
+    let currentFilter = 'all';
+    let currentTheme = 'dark';
+
+    // Initialize
+    function init() {
+      renderExtensions();
+      setupEventListeners();
+      loadTheme();
+    }
+
+    // Render Extensions
+    function renderExtensions() {
+      const grid = document.getElementById('extensionsGrid');
+      const filteredExtensions = extensionsData.filter(ext => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'active') return ext.active;
+        if (currentFilter === 'inactive') return !ext.active;
+      });
+
+      grid.innerHTML = filteredExtensions.map(ext => `
+        <div class="extension-card" data-id="${ext.id}">
+          <div class="extension-header">
+            <div class="extension-icon" style="background-color: ${ext.color}20;">
+              <img src="${ext.icon}" alt="${ext.name} icon">
+            </div>
+            <div class="extension-info">
+              <h3>${ext.name}</h3>
+            </div>
+          </div>
+          <div class="extension-info">
+            <p>${ext.description}</p>
+          </div>
+          <div class="extension-footer">
+            <button class="remove-btn" onclick="removeExtension(${ext.id})">Remove</button>
+            <label class="toggle-switch">
+              <input type="checkbox" ${ext.active ? 'checked' : ''} onchange="toggleExtension(${ext.id})">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Toggle Extension
+    function toggleExtension(id) {
+      const extension = extensionsData.find(ext => ext.id === id);
+      if (extension) {
+        extension.active = !extension.active;
+      }
+    }
+
+    // Remove Extension
+    function removeExtension(id) {
+      const index = extensionsData.findIndex(ext => ext.id === id);
+      if (index > -1) {
+        extensionsData.splice(index, 1);
+        renderExtensions();
+      }
+    }
+
+    // Setup Event Listeners
+    function setupEventListeners() {
+      // Filter buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active-state'));
+          e.target.classList.add('active-state');
+          currentFilter = e.target.dataset.filter;
+          renderExtensions();
+        });
+      });
+
+      // Theme toggle
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+    }
+
+    // Toggle Theme
+    function toggleTheme() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      const body = document.body;
+      const themeIcon = document.getElementById('themeIcon');
+      
+      if (currentTheme === 'light') {
+        body.classList.add('light-theme');
+        themeIcon.src = './assets/images/icon-moon.svg';
+      } else {
+        body.classList.remove('light-theme');
+        themeIcon.src = './assets/images/icon-sun.svg';
+      }
+      
+      localStorage.setItem('theme', currentTheme);
+    }
+
+    // Load Theme
+    function loadTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light') {
+        currentTheme = 'light';
+        document.body.classList.add('light-theme');
+        document.getElementById('themeIcon').src = './assets/images/icon-moon.svg';
+      }
+    }
+
+    // Make functions global
+    window.toggleExtension = toggleExtension;
+    window.removeExtension = removeExtension;
+
+    // Initialize on load
+    init();
+  </script>
+</body>
+</html>
